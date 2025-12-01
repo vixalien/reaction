@@ -3,17 +3,21 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build:examples": "esbuild src/examples/index.tsx --bundle \"--external:gi://*\" --outfile=dist/examples/index.js",
+    "build:examples2": "node src/lib/build.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.23.0",
   "dependencies": {
+    "react": "^19.2.0",
     "react-reconciler": "^0.33.0"
   },
   "devDependencies": {
-    "@types/react-reconciler": "^0.32.3"
+    "@types/react-reconciler": "^0.32.3",
+    "esbuild": "^0.27.0"
   }
 }
