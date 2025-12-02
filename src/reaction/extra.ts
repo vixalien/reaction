@@ -16,11 +16,9 @@ export const extraMap = new Map<GObject.GType, ReactionExtraProps<Gtk.Widget>>([
     Gtk.Window.$gtype,
     {
       appendChild: (parentInstance: Gtk.Window, child: Gtk.Widget) => {
-        console.log("appending child", parentInstance, child);
         parentInstance.set_child(child);
       },
       removeChild: (parentInstance: Gtk.Window) => {
-        console.trace("removing child");
         parentInstance.set_child(null);
       },
     },

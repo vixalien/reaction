@@ -45,8 +45,6 @@ export function insertBefore(
     }
   }
 
-  console.log("reached here");
-
   // If all fails, insert the child before the sibling
   child.insert_before(parentInstance, sibling);
 }
