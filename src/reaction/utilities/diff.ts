@@ -1,9 +1,19 @@
 import GObject from "gi://GObject?version=2.0";
 import { Props, Listener } from "../types.js";
+import { setMetadataFromProps } from "./metadata.js";
 
-export const getEventName = (event: string) => event.substring(2).toLowerCase();
+const INTERNAL_PROP_NAMES = ["childType", "ref", "key"];
+
+// turn into kebab-case
+export const getEventName = (event: string) =>
+  event
+    .substring(2)
+    .replace(/([A-Z])/g, "-$1")
+    .toLowerCase()
+    .replace(/^-/, "");
 const isEvent = (key: string) => key.startsWith("on");
-const isProperty = (key: string) => key !== "children" && !isEvent(key);
+const isProperty = (key: string) =>
+  key !== "children" && !isEvent(key) && !INTERNAL_PROP_NAMES.includes(key);
 const isNew = (prev: Props, next: Props) => (key: string) =>
   prev[key] !== next[key];
 const isGone = (prev: Props, next: Props) => (key: string) => !(key in next);
@@ -49,6 +59,9 @@ export function updateWidget(widget: GObject.Object, prev: Props, next: Props) {
       const eventType = getEventName(name);
       widget.connect(eventType, next[name] as Listener);
     });
+
+  // TODO: this unconditionally happens on each rerender, maybe we can optimise it
+  setMetadataFromProps(widget, next);
 }
 
 export function getProperties(props: Props) {

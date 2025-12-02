@@ -1,3 +1,7 @@
+import "reflect-metadata";
+
+import {} from "./global.js";
+
 import GLib from "gi://GLib?version=2.0";
 import Gtk from "gi://Gtk?version=4.0";
 import Reconciler, { HostConfig } from "react-reconciler";
@@ -18,6 +22,7 @@ import {
   getEventName,
   updateWidget,
 } from "./utilities/diff.js";
+import { setMetadataFromProps } from "./utilities/metadata.js";
 
 const emptyObject = {};
 
@@ -75,6 +80,8 @@ const hostConfig: HostConfig<
       const eventType = getEventName(name);
       widget.connect(eventType, events[name] as Listener);
     });
+
+    setMetadataFromProps(widget, props);
 
     return false;
   },
