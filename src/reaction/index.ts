@@ -1,6 +1,14 @@
 import GLib from "gi://GLib?version=2.0";
 import Gtk from "gi://Gtk?version=4.0";
 import Reconciler, { HostConfig } from "react-reconciler";
+import {
+  DefaultEventPriority,
+  NoEventPriority,
+} from "react-reconciler/constants";
+import { typeMap } from "./type-map.js";
+import { extraMap } from "./extra.js";
+import GObject from "gi://GObject?version=2.0";
+import { appendChild, insertBefore, removeChild } from "./util.js";
 
 type Listener = (...args: any[]) => any;
 
@@ -20,8 +28,10 @@ function isEventName(propName: string) {
 
 const emptyObject = {};
 
+let updatePriority: any = NoEventPriority;
+
 const hostConfig: HostConfig<
-  typeof Gtk.Widget,
+  string,
   Record<string, unknown>,
   Gtk.Widget,
   Gtk.Widget,
@@ -38,7 +48,7 @@ const hostConfig: HostConfig<
 > = {
   // appendChild for direct children
   appendInitialChild(parentInstance, child) {
-    child.set_parent(parentInstance);
+    appendChild(parentInstance, child);
   },
 
   // Create the DOMElement, but attributes are set in `finalizeInitialChildren`
@@ -49,7 +59,11 @@ const hostConfig: HostConfig<
     hostContext,
     internalInstanceHandle,
   ) {
-    return new type(props);
+    const klass = typeMap.get(type);
+
+    if (!klass) throw new Error(`Unknown type: ${type}`);
+
+    return new klass();
   },
 
   createTextInstance(text, rootContainerInstance, internalInstanceHandle) {
@@ -128,19 +142,42 @@ const hostConfig: HostConfig<
   },
 
   removeChild(parentInstance, child) {
-    child.unparent();
+    removeChild(parentInstance, child);
   },
 
   removeChildFromContainer(parentInstance, child) {
-    child.unparent();
+    removeChild(parentInstance, child);
   },
 
   insertBefore(parentInstance, child, beforeChild) {
-    child.insert_before(parentInstance, beforeChild);
+    insertBefore(parentInstance, child, beforeChild);
   },
 
   insertInContainerBefore(parentInstance, child, beforeChild) {
-    child.insert_before(parentInstance, beforeChild);
+    insertBefore(parentInstance, child, beforeChild);
+  },
+
+  /** Mutate and remove all children from a container. */
+  clearContainer(container) {
+    // TODO: revisit this, maybe implement a way to fetch all the children of an item
+    return;
+
+    let child: Gtk.Widget;
+    while ((child = container.get_first_child())) {
+      child.unparent();
+    }
+  },
+
+  appendChild(parentInstance, child) {
+    appendChild(parentInstance, child);
+  },
+
+  appendChildToContainer(container, child) {
+    appendChild(container, child);
+  },
+
+  detachDeletedInstance(node) {
+    node.unparent();
   },
 
   commitUpdate(widget, type, oldProps, newProps, internalInstanceHandle) {
@@ -172,6 +209,29 @@ const hostConfig: HostConfig<
       }
     });
   },
+
+  // from https://github.com/samuelscheit/react-native-skia-list/blob/d8e38c02e44e84b5103d48958b15bbe88020e9a7/src/Util/HostConfig.ts#L212
+  resolveUpdatePriority: function () {
+    if (updatePriority !== NoEventPriority) {
+      return updatePriority;
+    }
+    return DefaultEventPriority;
+  },
+  setCurrentUpdatePriority: function (newPriority: any) {
+    updatePriority = newPriority;
+  },
+  getCurrentUpdatePriority: function () {
+    return updatePriority;
+  },
+
+  // From https://github.com/VisualElectric/pixi-react/blob/413d1d90fc61c105d7b7e83534ad3608176bc690/src/helpers/resolveEventTimeStamp.ts
+  resolveEventTimeStamp() {
+    return -1.1;
+  },
+  resolveEventType() {
+    return null;
+  },
+  trackSchedulerEvent() {},
 };
 
 export const render = (

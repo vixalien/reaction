@@ -4,9 +4,11 @@
     "esModuleInterop": true,
     "lib": ["es2024"],
     "jsx": "preserve",
+    "jsxImportSource": "reaction",
     "target": "ES2020",
     "module": "NodeNext",
-    "moduleResolution": "nodenext"
+    "moduleResolution": "nodenext",
+    "noEmit": true
   },
   "include": ["types/index.d.ts", "src"]
 }

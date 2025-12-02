@@ -8,6 +8,9 @@
     "build:examples": "esbuild src/examples/index.tsx --bundle \"--external:gi://*\" --outfile=dist/examples/index.js",
     "build:examples2": "node src/lib/build.js"
   },
+  "exports": {
+    "./*": "./src/reaction/*.ts"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -17,6 +20,7 @@
     "react-reconciler": "^0.33.0"
   },
   "devDependencies": {
+    "@types/react": "^19.2.7",
     "@types/react-reconciler": "^0.32.3",
     "esbuild": "^0.27.0"
   }
