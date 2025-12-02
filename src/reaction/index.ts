@@ -6,17 +6,18 @@ import {
   NoEventPriority,
 } from "react-reconciler/constants";
 import { typeMap } from "./type-map.js";
+import { Listener } from "./types.js";
 import {
   appendChild,
+  removeChild,
+  insertBefore,
+} from "./utilities/children.js";
+import {
+  getProperties,
   getEventListeners,
   getEventName,
-  getProperties,
-  insertBefore,
-  removeChild,
   updateWidget,
-} from "./util.js";
-
-export type Listener = (...args: any[]) => any;
+} from "./utilities/diff.js";
 
 const emptyObject = {};
 
@@ -51,13 +52,13 @@ const hostConfig: HostConfig<
     hostContext,
     internalInstanceHandle,
   ) {
-    const klass = typeMap.get(type);
+    const klass = typeMap.get(type) as unknown as typeof Gtk.Label;
 
     if (!klass) throw new Error(`Unknown type: ${type}`);
 
     const properties = getProperties(props);
 
-    return new klass(properties);
+    return new klass(properties as unknown as Gtk.Widget.ConstructorProps);
   },
 
   createTextInstance(text, rootContainerInstance, internalInstanceHandle) {
