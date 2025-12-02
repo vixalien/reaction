@@ -10,7 +10,8 @@ export const getEventName = (event: string) =>
     .substring(2)
     .replace(/([A-Z])/g, "-$1")
     .toLowerCase()
-    .replace(/^-/, "");
+    .replace(/^-/, "")
+    .replace(/:-/, "::");
 const isEvent = (key: string) => key.startsWith("on");
 const isProperty = (key: string) =>
   key !== "children" && !isEvent(key) && !INTERNAL_PROP_NAMES.includes(key);
@@ -40,7 +41,7 @@ export function updateWidget(widget: GObject.Object, prev: Props, next: Props) {
     .filter(isProperty)
     .filter(isGone(prev, next))
     .forEach((name) => {
-      widget.set_property(name, undefined);
+      widget[name] = undefined;
     });
 
   // Set new or changed properties
@@ -48,7 +49,7 @@ export function updateWidget(widget: GObject.Object, prev: Props, next: Props) {
     .filter(isProperty)
     .filter(isNew(prev, next))
     .forEach((name) => {
-      widget.set_property(name, next[name]);
+      widget[name] = next[name];
     });
 
   // Add event listeners
