@@ -6,25 +6,17 @@ import {
   NoEventPriority,
 } from "react-reconciler/constants";
 import { typeMap } from "./type-map.js";
-import { extraMap } from "./extra.js";
-import GObject from "gi://GObject?version=2.0";
-import { appendChild, insertBefore, removeChild } from "./util.js";
+import {
+  appendChild,
+  getEventListeners,
+  getEventName,
+  getProperties,
+  insertBefore,
+  removeChild,
+  updateWidget,
+} from "./util.js";
 
-type Listener = (...args: any[]) => any;
-
-function shallowDiff<T>(oldObj: T, newObj: T): string[] {
-  // Return a diff between the new and the old object
-  const uniqueProps = new Set([...Object.keys(oldObj), ...Object.keys(newObj)]);
-  const changedProps = Array.from(uniqueProps).filter(
-    (propName) => oldObj[propName] !== newObj[propName],
-  );
-
-  return changedProps;
-}
-
-function isEventName(propName: string) {
-  return propName.startsWith("on");
-}
+export type Listener = (...args: any[]) => any;
 
 const emptyObject = {};
 
@@ -63,7 +55,9 @@ const hostConfig: HostConfig<
 
     if (!klass) throw new Error(`Unknown type: ${type}`);
 
-    return new klass();
+    const properties = getProperties(props);
+
+    return new klass(properties);
   },
 
   createTextInstance(text, rootContainerInstance, internalInstanceHandle) {
@@ -71,21 +65,14 @@ const hostConfig: HostConfig<
     return Gtk.Label.new(text);
   },
 
-  // Actually set the attributes and text content to the domElement and check if
-  // it needs focus, which will be eventually set in `commitMount`
+  // Actually set the attributes and text content to the widget and check if
   finalizeInitialChildren(widget, type, props) {
     // Set the prop to the widget
-    Object.keys(props).forEach((propName) => {
-      const propValue = props[propName];
+    const events = getEventListeners(props);
 
-      if (propName === "children") {
-        // Do nothing for now
-      } else if (isEventName(propName)) {
-        const eventName = propName.slice(2).toLowerCase();
-        widget.connect(eventName, propValue as Listener);
-      } else {
-        widget.set_property(propName, propValue);
-      }
+    Object.keys(events).forEach((name) => {
+      const eventType = getEventName(name);
+      widget.connect(eventType, events[name] as Listener);
     });
 
     return false;
@@ -181,33 +168,11 @@ const hostConfig: HostConfig<
   },
 
   commitUpdate(widget, type, oldProps, newProps, internalInstanceHandle) {
-    const updatePayload = shallowDiff(oldProps, newProps);
+    updateWidget(widget, oldProps, newProps);
+  },
 
-    updatePayload.forEach((propName) => {
-      // children changes is done by the other methods like `commitTextUpdate`
-      if (propName === "children") {
-        return;
-      }
-
-      if (![null, undefined].includes(newProps[propName])) {
-        if (isEventName(propName)) {
-          const eventName = propName.slice(2).toLowerCase();
-          // TODO: handle this
-          // widget.disconnect()
-          widget.connect(propName, newProps[propName] as Listener);
-        } else {
-          widget.set_property(propName, newProps[propName]);
-        }
-      } else {
-        if (isEventName(propName)) {
-          const eventName = propName.slice(2).toLowerCase();
-          // TODO: handle this
-          // widget.disconnect(eventName);
-        } else {
-          widget.set_property(propName, newProps[propName]);
-        }
-      }
-    });
+  commitTextUpdate(textInstance, oldText, newText) {
+    return;
   },
 
   // from https://github.com/samuelscheit/react-native-skia-list/blob/d8e38c02e44e84b5103d48958b15bbe88020e9a7/src/Util/HostConfig.ts#L212

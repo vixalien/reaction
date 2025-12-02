@@ -2,9 +2,9 @@
 import { build } from "esbuild";
 
 await build({
-  entryPoints: ["src/examples/index.tsx"],
+  entryPoints: ["src/examples/**"],
   external: ["gi://*"],
-  outfile: "dist/examples/index.js",
+  outdir: "dist/examples",
   bundle: true,
   format: "esm",
   jsx: "automatic",
