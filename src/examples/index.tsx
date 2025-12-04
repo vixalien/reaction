@@ -10,10 +10,10 @@ const app = Gtk.Application.new(
 app.connect("activate", () => {
   const app_window = Gtk.ApplicationWindow.new(app);
 
-  render(<Gtk.Label label="Hello, World" />, app_window);
+  render(<Gtk.Label label="Hello, LOL" />, app_window);
 
   app_window.present();
-  console.log("done");
+  console.log("done2");
 });
 
 app.run([]);

@@ -1,10 +1,11 @@
 import "reflect-metadata";
 
-import {} from "./global.js";
+import "./global.d.ts";
 
 import GLib from "gi://GLib?version=2.0";
 import Gtk from "gi://Gtk?version=4.0";
-import Reconciler, { HostConfig } from "react-reconciler";
+import type { HostConfig } from "react-reconciler";
+import Reconciler from "react-reconciler";
 import {
   DefaultEventPriority,
   NoEventPriority,
